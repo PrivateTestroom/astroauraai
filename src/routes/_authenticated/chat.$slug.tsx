@@ -86,15 +86,14 @@ function ChatBoot({ session, slug, onBalanceRefresh, navigateBack }: { session: 
   });
 
   useEffect(() => {
-    if (!session.data) return;
-    const ch = supabase.channel(`wallet:${session.data.threadId}`)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "wallet_balances", filter: `user_id=eq.${session.data.userId}` }, (payload) => {
+    const ch = supabase.channel(`wallet:${session.threadId}`)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "wallet_balances", filter: `user_id=eq.${session.userId}` }, (payload) => {
         const b = payload.new as { balance_paise: number };
         if (b) setBalance(b.balance_paise);
       })
       .subscribe();
     return () => { supabase.removeChannel(ch); };
-  }, [session.data]);
+  }, [session.threadId, session.userId]);
 
   useEffect(() => {
     const t = setInterval(async () => {
@@ -102,13 +101,13 @@ function ChatBoot({ session, slug, onBalanceRefresh, navigateBack }: { session: 
       if (!u.user) return;
       const [{ data: b }, { data: t }] = await Promise.all([
         supabase.from("wallet_balances").select("balance_paise").eq("user_id", u.user.id).maybeSingle(),
-        supabase.from("chat_threads").select("free_started_at").eq("id", session.data?.threadId ?? "").maybeSingle(),
+        supabase.from("chat_threads").select("free_started_at").eq("id", session.threadId).maybeSingle(),
       ]);
       if (b) setBalance(b.balance_paise);
       if (t && !freeStartedAt) setFreeStartedAt((t as { free_started_at?: string | null }).free_started_at ?? null);
     }, 5000);
     return () => clearInterval(t);
-  }, [session.data, freeStartedAt]);
+  }, [session.threadId, freeStartedAt]);
 
   useEffect(() => { inputRef.current?.focus(); }, []);
   useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }); }, [messages, status]);

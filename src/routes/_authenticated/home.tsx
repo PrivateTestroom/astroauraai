@@ -158,7 +158,7 @@ function HomePage() {
             {recommended.map((a) => <AstrologerCard key={a.id} a={a} />)}
           </div>
         </section>
-      )
+      )}
 
       {others.length > 0 && (
         <section>
@@ -169,7 +169,7 @@ function HomePage() {
             {others.map((a) => <AstrologerCard key={a.id} a={a} />)}
           </div>
         </section>
-      )
+      )}
 
       {astrologers.isFetched && filtered.length === 0 && (
         <div className="glass rounded-2xl p-6 text-center text-sm text-muted-foreground">

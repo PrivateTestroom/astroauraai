@@ -30,7 +30,7 @@ export function BottomNav() {
                   aria-label={label}
                   className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium leading-none transition ${
                     active ? "text-primary" : "text-muted-foreground"
-                  }`
+                  }`}
                 >
                   <span
                     className={`flex h-9 w-14 items-center justify-center rounded-full transition ${
@@ -58,7 +58,7 @@ export function BottomNav() {
                   aria-label={label}
                   className={`flex flex-col items-center gap-1 rounded-xl px-3 py-2 text-[10px] font-medium leading-none transition ${
                     active ? "bg-primary/12 text-primary" : "text-muted-foreground"
-                  }`
+                  }`}
                 >
                   <Icon className="h-5 w-5" />
                   <span>{label}</span>

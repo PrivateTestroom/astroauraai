@@ -76,6 +76,7 @@ export const startChatThread = createServerFn({ method: "POST" })
 
     return {
       threadId: tid as string,
+      userId: context.userId,
       astrologer: astro,
       messages: messages.map((m) => ({
         id: m.id, role: m.role as "user" | "assistant",
