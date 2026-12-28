@@ -1,5 +1,5 @@
 // Pure-JS astrology engine using astronomy-engine. Worker-safe.
-import { Body, Observer, EclipticLongitude, SiderealTime, MakeTime, SunPosition } from "astronomy-engine";
+import { Body, Ecliptic, EclipticGeoMoon, GeoVector, SiderealTime, MakeTime, SunPosition } from "astronomy-engine";
 
 export const RASHIS = [
   "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
@@ -30,12 +30,16 @@ export function lahiriAyanamsa(date: Date): number {
 function norm360(x: number) { return ((x % 360) + 360) % 360; }
 
 export function siderealLongitude(body: Body, date: Date): number {
+  const ay = lahiriAyanamsa(date);
   if (body === Body.Sun) {
-    return norm360(SunPosition(date).elon - lahiriAyanamsa(date));
+    return norm360(SunPosition(date).elon - ay);
   }
   const t = MakeTime(date);
-  const trop = EclipticLongitude(body, t);
-  return norm360(trop - lahiriAyanamsa(date));
+  if (body === Body.Moon) {
+    return norm360(EclipticGeoMoon(t).lon - ay);
+  }
+  const trop = Ecliptic(GeoVector(body, t, true)).elon;
+  return norm360(trop - ay);
 }
 
 export function signFromLongitude(lon: number) {
