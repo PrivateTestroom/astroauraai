@@ -74,9 +74,9 @@ export function ascendantLongitude(date: Date, latDeg: number, lonDeg: number): 
   const ramc = (lstHours * 15) * Math.PI / 180; // radians
   const obl = 23.4393 * Math.PI / 180;
   const phi = latDeg * Math.PI / 180;
-  // Ecliptic ascendant formula
-  const y = -Math.cos(ramc);
-  const x = Math.sin(ramc) * Math.cos(obl) + Math.tan(phi) * Math.sin(obl);
+  // Select the eastern horizon intersection (the Ascendant, not Descendant).
+  const y = Math.cos(ramc);
+  const x = -(Math.sin(ramc) * Math.cos(obl) + Math.tan(phi) * Math.sin(obl));
   let asc = Math.atan2(y, x) * 180 / Math.PI;
   asc = norm360(asc);
   // Convert tropical → sidereal

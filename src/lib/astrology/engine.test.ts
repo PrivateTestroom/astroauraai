@@ -1,8 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { Body, Ecliptic, EclipticGeoMoon, GeoVector, MakeTime, SunPosition } from "astronomy-engine";
-import { computeChart, siderealLongitude } from "./engine";
+import { ascendantLongitude, computeChart, siderealLongitude } from "./engine";
 import { tropicalLongitude } from "./positions";
+import { tropicalAscendant } from "./positions";
+import { computeVedicChart } from "./parashara";
 import { lahiriAyanamsa, norm360 } from "./constants";
 
 describe("astrology engine geocentric longitudes", () => {
@@ -46,5 +48,51 @@ describe("astrology engine geocentric longitudes", () => {
 
     assert.equal(chart.sunRashi.sanskrit, "Tula");
     assert.equal(chart.moonRashi.sanskrit, "Makara");
+  });
+
+  it("calculates the eastern-horizon Ascendant and whole-sign houses", () => {
+    const references = [
+      {
+        label: "Narendra Modi",
+        date: new Date("1950-09-17T05:30:00.000Z"),
+        lat: 23.78593,
+        lon: 72.63893,
+        ascendantSign: "Scorpio",
+        ascendantDegree: 1.26,
+        houses: { Sun: 11, Moon: 1, Mars: 1, Jupiter: 4 },
+      },
+      {
+        label: "India independence",
+        date: new Date("1947-08-14T18:30:00.000Z"),
+        lat: 28.6139,
+        lon: 77.209,
+        ascendantSign: "Taurus",
+        ascendantDegree: 7.73,
+        houses: { Sun: 3, Moon: 3, Mars: 2, Jupiter: 6 },
+      },
+    ] as const;
+
+    for (const reference of references) {
+      const chart = computeVedicChart(reference.date, reference.lat, reference.lon, true);
+      const siderealAscendant = norm360(
+        tropicalAscendant(reference.date, reference.lat, reference.lon) - lahiriAyanamsa(reference.date),
+      );
+      const engineAscendant = ascendantLongitude(reference.date, reference.lat, reference.lon);
+
+      assert.equal(chart.ascendant?.signName, reference.ascendantSign, `${reference.label} sign`);
+      assert.ok(
+        Math.abs((chart.ascendant?.degree ?? Number.NaN) - reference.ascendantDegree) < 0.02,
+        `${reference.label} degree`,
+      );
+      assert.ok(Math.abs(siderealAscendant - engineAscendant) < 1e-8, `${reference.label} formula parity`);
+
+      for (const [planet, house] of Object.entries(reference.houses)) {
+        assert.equal(
+          chart.planets.find((placement) => placement.planet === planet)?.house,
+          house,
+          `${reference.label} ${planet} house`,
+        );
+      }
+    }
   });
 });

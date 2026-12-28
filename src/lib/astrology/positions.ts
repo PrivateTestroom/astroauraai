@@ -66,8 +66,9 @@ export function tropicalAscendant(date: Date, lat: number, lon: number): number 
   const ramc = (lstDeg(date, lon) * Math.PI) / 180;
   const obl = (23.4393 * Math.PI) / 180;
   const phi = (lat * Math.PI) / 180;
-  const y = -Math.cos(ramc);
-  const x = Math.sin(ramc) * Math.cos(obl) + Math.tan(phi) * Math.sin(obl);
+  // Select the eastern horizon intersection (the Ascendant, not Descendant).
+  const y = Math.cos(ramc);
+  const x = -(Math.sin(ramc) * Math.cos(obl) + Math.tan(phi) * Math.sin(obl));
   return norm360((Math.atan2(y, x) * 180) / Math.PI);
 }
 
