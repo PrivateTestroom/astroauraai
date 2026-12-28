@@ -1,6 +1,6 @@
 // Planet positions (tropical + sidereal) using astronomy-engine + analytical
 // formulas for Rahu (mean lunar node).
-import { EclipticLongitude, MakeTime, SiderealTime, SunPosition } from "astronomy-engine";
+import { Ecliptic, EclipticGeoMoon, GeoVector, MakeTime, SiderealTime, SunPosition } from "astronomy-engine";
 import {
   PLANETS, PLANET_BODY, type Planet,
   lahiriAyanamsa, norm360,
@@ -31,7 +31,8 @@ export function tropicalLongitude(planet: Planet, date: Date): number {
   if (planet === "Ketu") return norm360(meanRahuLongitude(date) + 180);
   if (planet === "Sun") return norm360(SunPosition(date).elon);
   const t = MakeTime(date);
-  return norm360(EclipticLongitude(PLANET_BODY[planet], t));
+  if (planet === "Moon") return norm360(EclipticGeoMoon(t).lon);
+  return norm360(Ecliptic(GeoVector(PLANET_BODY[planet], t, true)).elon);
 }
 
 /** Crude retrograde detection: compare longitude now vs 24h later. */
